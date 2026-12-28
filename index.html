@@ -34,7 +34,9 @@
     // Works on https://advertise.entrefluencer.club with no other change. While it is "G-XXXXXXXXXX", no Google tag loads.
     GA4_MEASUREMENT_ID: "G-D7HX99XCKH",
     LEAD_EVENT_NAME:    "generate_lead", // key event fired when a valid order request is submitted
-    FORM_ACTION:        ""               // PLACEHOLDER: blank = the form does not send anywhere.
+    // FormSubmit AJAX endpoint ($0, no sign-up). After first live test submission, click the one-time
+    // activation link sent to johnwtanner74@gmail.com; optionally swap the email for FormSubmit's hash token.
+    FORM_ACTION:        "https://formsubmit.co/ajax/johnwtanner74@gmail.com"
   };
 
   // Ad options, list prices per issue (USD). Member price = list x (1 - MEMBER_DISCOUNT).
@@ -47,13 +49,11 @@
     { id: "backcover",  name: "Exclusive Back Cover",  list: 950 }
   ];
 
-  // Issues offered (edit labels/dates when the schedule is confirmed).
+  // 2027 issues offered (Q1 / Issue 7 releases Jan 1, 2027; Q2-Q4 open for ad orders).
   window.TIE_ISSUES = [
-    // PLACEHOLDER issue list: confirm issue numbers and dates with John.
-    { id: "issue-8",  label: "Issue 8" },
-    { id: "issue-9",  label: "Issue 9" },
-    { id: "issue-10", label: "Issue 10" },
-    { id: "issue-11", label: "Issue 11" }
+    { id: "issue-8",  label: "Issue 8 — Q2 (April 1, 2027)" },
+    { id: "issue-9",  label: "Issue 9 — Q3 (July 1, 2027)" },
+    { id: "issue-10", label: "Issue 10 — Q4 (October 1, 2027)" }
   ];
 </script>
 <style>
@@ -133,11 +133,9 @@
 
   <section>
     <h2>Request your ad</h2>
-    <!--
-      FORM ACTION IS A PLACEHOLDER. FORM_ACTION in the config is blank, so this form
-      does not post anywhere. When John approves a destination, put its URL in FORM_ACTION.
-    -->
+    <!-- Submits via AJAX to FORM_ACTION (FormSubmit -> johnwtanner74@gmail.com). -->
     <form id="order" method="post" action="" novalidate>
+      <input type="text" name="_honey" id="_honey" style="display:none" tabindex="-1" autocomplete="off">
       <!-- Hidden attribution fields, filled automatically -->
       <input type="hidden" name="affiliate_code" id="affiliate_code" value="">
       <input type="hidden" name="chamber_name" id="chamber_name" value="">
@@ -291,15 +289,18 @@
       ic.appendChild(d);
     });
 
-    document.getElementById("affiliate_code").value = code;
-    document.getElementById("chamber_name").value = chamber;
-    document.getElementById("discount_code").value = discountCode;
-    document.getElementById("discount_percent").value = member ? String(Math.round(rate * 100)) : "0";
-    document.getElementById("referral_status").value = status;
-    document.getElementById("utm_source").value = params.get("utm_source") || (member ? "chamber" : "");
-    document.getElementById("utm_medium").value = params.get("utm_medium") || (member ? "affiliate" : "");
-    document.getElementById("utm_campaign").value = rawUtm ? norm(rawUtm) : code;
-    document.getElementById("page_url").value = window.location.href;
+    function fillHidden() {
+      document.getElementById("affiliate_code").value = code;
+      document.getElementById("chamber_name").value = chamber;
+      document.getElementById("discount_code").value = discountCode;
+      document.getElementById("discount_percent").value = member ? String(Math.round(rate * 100)) : "0";
+      document.getElementById("referral_status").value = status;
+      document.getElementById("utm_source").value = params.get("utm_source") || (member ? "chamber" : "");
+      document.getElementById("utm_medium").value = params.get("utm_medium") || (member ? "affiliate" : "");
+      document.getElementById("utm_campaign").value = rawUtm ? norm(rawUtm) : code;
+      document.getElementById("page_url").value = window.location.href;
+    }
+    fillHidden();
     document.getElementById("visible_code").textContent = code;
     document.getElementById("visible_discount").textContent = discountCode;
     document.getElementById("member_confirm").required = member;
@@ -350,11 +351,74 @@
         currency: "USD"
       });
 
+      e.preventDefault();
       if (!C.FORM_ACTION) {
-        e.preventDefault();
         st.className = "status ok";
         st.textContent = "Draft preview: this form is not connected yet, so nothing was sent and no payment was taken." + (code ? " (Referral code on this order: " + code + ")" : "");
+        return;
       }
+
+      var checkedIssues = Array.prototype.map.call(form.querySelectorAll('input[name="issues"]:checked'), function (i) { return i.value; });
+      var businessVal = document.getElementById("adv_business").value.trim();
+      var estVal = document.getElementById("estimated_total").value;
+      var payload = {
+        _subject: "TIE Ad Order Request — " + businessVal + (code ? " (" + code + ")" : ""),
+        _template: "table",
+        _honey: document.getElementById("_honey").value,
+        advertiser_name: document.getElementById("adv_name").value.trim(),
+        business_name: businessVal,
+        email: document.getElementById("adv_email").value.trim(),
+        phone: document.getElementById("adv_phone").value.trim(),
+        ad_option: ad ? ad.value : "",
+        issues: checkedIssues.join(", "),
+        estimated_total: estVal ? ("$" + estVal) : "",
+        chamber_member: member ? (document.getElementById("member_confirm").checked ? "Yes" : "No") : "N/A",
+        notes: document.getElementById("notes").value.trim(),
+        affiliate_code: document.getElementById("affiliate_code").value,
+        chamber_name: document.getElementById("chamber_name").value,
+        discount_code: document.getElementById("discount_code").value,
+        discount_percent: document.getElementById("discount_percent").value + "%",
+        referral_status: document.getElementById("referral_status").value,
+        utm_source: document.getElementById("utm_source").value,
+        utm_medium: document.getElementById("utm_medium").value,
+        utm_campaign: document.getElementById("utm_campaign").value,
+        page_url: document.getElementById("page_url").value
+      };
+
+      var btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+      st.className = "status";
+      st.textContent = "";
+
+      fetch(C.FORM_ACTION, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok || d.success === "false" || d.success === false) {
+              throw new Error(d.message || ("HTTP " + r.status));
+            }
+            return d;
+          });
+        })
+        .then(function () {
+          st.className = "status ok";
+          st.textContent = "Thank you! Your order request has been sent to TIE. We will confirm availability and send payment instructions shortly." + (code ? " (Referral code: " + code + ")" : "");
+          form.reset();
+          fillHidden();
+          update();
+        })
+        .catch(function () {
+          st.className = "status err";
+          st.textContent = "Sorry, we couldn't send your request right now. Please try again in a moment.";
+        })
+        .finally(function () {
+          btn.disabled = false;
+          btn.textContent = "Send order request";
+        });
     });
 
     setupGA(code);
