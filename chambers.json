@@ -1,0 +1,12 @@
+{
+  "default_media_kit_url": "https://canva.link/tie-media-kit",
+  "chambers": [
+    {
+      "code": "TIE-TX-EXAMPLE",
+      "chamber_name": "Example Chamber",
+      "media_kit_url": "https://canva.link/tie-media-kit",
+      "active": true,
+      "discount_code": "TIE-TX-EXAMPLE15"
+    }
+  ]
+}
