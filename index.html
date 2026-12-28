@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Advertise in The Informed Entrefluencer Magazine</title>
+<link rel="canonical" href="https://advertise.entrefluencer.club/">
+<meta property="og:url" content="https://advertise.entrefluencer.club/">
+<meta property="og:title" content="Advertise in The Informed Entrefluencer Magazine">
+<meta property="og:type" content="website">
+<!--
+  =====================================================================
+  TIE CHAMBER AFFILIATE ORDER PAGE - ONE PAGE FOR ALL CHAMBERS (DRAFT, NOT LIVE)
+  Planned address: https://advertise.entrefluencer.club/?ref=CODE&utm_campaign=CODE
+  Chamber links:   https://advertise.entrefluencer.club/?ref=CODE&utm_campaign=CODE
+  The chamber comes from the URL:
+    ?ref=CODE                 (preferred)
+    ?utm_campaign=CODE        (fallback if ?ref= is missing)
+  Codes are matched case-insensitively and shown/stored in UPPERCASE,
+  the same form as the TIE Chamber Affiliate Tracker.
+  Chamber details come from chambers.json (synced from the tracker).
+  Unknown, missing or inactive code => generic page: list prices only,
+  no discount, no "Referred by" line.
+  =====================================================================
+-->
+<script>
+  window.TIE_CONFIG = {
+    CHAMBERS_URL:       "chambers.json",
+    DEFAULT_MEDIA_KIT:  "https://canva.link/tie-media-kit",
+    MEMBER_DISCOUNT:    0.15,            // 15% chamber-member discount (FINAL, John, Dec 27, 2026)
+    SITE_URL:           "https://advertise.entrefluencer.club/",
+    // >>> GA4 MEASUREMENT ID: paste the real ID between the quotes below (the ONLY place to change it). <<<
+    // Works on https://advertise.entrefluencer.club with no other change. While it is "G-XXXXXXXXXX", no Google tag loads.
+    GA4_MEASUREMENT_ID: "G-D7HX99XCKH",
+    LEAD_EVENT_NAME:    "generate_lead", // key event fired when a valid order request is submitted
+    FORM_ACTION:        ""               // PLACEHOLDER: blank = the form does not send anywhere.
+  };
+
+  // Ad options, list prices per issue (USD). Member price = list x (1 - MEMBER_DISCOUNT).
+  window.TIE_ADS = [
+    { id: "full",       name: "Full Page",             list: 600 },
+    { id: "half",       name: "Half Page",             list: 375 },
+    { id: "quarter",    name: "Quarter Page",          list: 225 },
+    { id: "classified", name: "Classified",            list: 49,  bogo: true },
+    { id: "sponsored",  name: "Sponsored Article",     list: 850 },
+    { id: "backcover",  name: "Exclusive Back Cover",  list: 950 }
+  ];
+
+  // Issues offered (edit labels/dates when the schedule is confirmed).
+  window.TIE_ISSUES = [
+    // PLACEHOLDER issue list: confirm issue numbers and dates with John.
+    { id: "issue-8",  label: "Issue 8" },
+    { id: "issue-9",  label: "Issue 9" },
+    { id: "issue-10", label: "Issue 10" },
+    { id: "issue-11", label: "Issue 11" }
+  ];
+</script>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --brand:#0f3d5e; --accent:#c8a24a; --bg:#f6f4ef; --card:#fff; --line:#e2ddd2; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; color:var(--ink); background:var(--bg); line-height:1.5; }
+  .draft { background:#8a1c1c; color:#fff; text-align:center; font-family: Arial, sans-serif; font-size:13px; padding:6px 10px; letter-spacing:.04em; }
+  header { background:var(--brand); color:#fff; padding:36px 20px 30px; text-align:center; }
+  header .kicker { font-family: Arial, sans-serif; text-transform:uppercase; letter-spacing:.18em; font-size:12px; color:#e9d9a8; }
+  header h1 { margin:8px 0 6px; font-size:34px; font-weight:normal; }
+  header .referred { display:inline-block; margin-top:10px; padding:6px 14px; border:1px solid var(--accent); border-radius:20px; font-family:Arial, sans-serif; font-size:14px; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 18px 60px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:22px 24px; margin:18px 0; }
+  h2 { margin-top:0; font-weight:normal; color:var(--brand); font-size:26px; }
+  p.lead { font-size:17px; }
+  a { color: var(--brand); }
+  table { width:100%; border-collapse:collapse; font-family: Arial, sans-serif; font-size:15px; }
+  th, td { padding:10px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  td.num, th.num { text-align:right; white-space:nowrap; }
+  .list { color:var(--muted); text-decoration: line-through; }
+  .member { font-weight:bold; color:#1d6b3a; }
+  .note { font-family: Arial, sans-serif; font-size:13px; color:var(--muted); }
+  .bogo { display:inline-block; background:#f3ead0; color:#6b5314; font-family:Arial, sans-serif; font-size:12px; padding:1px 7px; border-radius:10px; margin-left:6px; }
+  form { font-family: Arial, sans-serif; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:14px 18px; }
+  label.f { display:block; font-size:14px; font-weight:bold; margin-bottom:4px; }
+  input[type=text], input[type=email], input[type=tel], textarea { width:100%; padding:9px 10px; border:1px solid #c9c3b6; border-radius:6px; font-size:15px; font-family:inherit; }
+  fieldset { border:1px solid var(--line); border-radius:8px; margin:16px 0 0; padding:12px 14px; }
+  legend { font-weight:bold; font-size:14px; padding:0 6px; }
+  .choice { display:flex; gap:8px; align-items:flex-start; padding:6px 0; font-size:15px; }
+  .choice small { color:var(--muted); }
+  .summary { margin-top:16px; background:#f1f6f2; border:1px solid #cfe3d4; border-radius:8px; padding:12px 14px; font-size:15px; }
+  button { margin-top:18px; background:var(--brand); color:#fff; border:0; border-radius:6px; padding:12px 22px; font-size:16px; cursor:pointer; }
+  .status { margin-top:12px; font-size:14px; }
+  .status.err { color:#8a1c1c; }
+  .status.ok { color:#1d6b3a; }
+  footer { text-align:center; font-family:Arial, sans-serif; font-size:13px; color:var(--muted); padding:20px; }
+  body.generic .member-only { display:none !important; }
+  body:not(.generic) .generic-only { display:none !important; }
+  body:not(.ready) main, body:not(.ready) header, body:not(.ready) footer { visibility:hidden; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } header h1 { font-size:27px; } }
+</style>
+</head>
+<body>
+<div class="draft">DRAFT &mdash; NOT PUBLISHED &mdash; NO PAYMENT IS TAKEN ON THIS PAGE</div>
+
+<header>
+  <div class="kicker">The Informed Entrefluencer Magazine</div>
+  <h1 id="headline">Advertising Offer</h1>
+  <div class="member-only">for members of <strong data-chamber></strong></div>
+  <div class="referred member-only">Referred by <span data-chamber></span></div>
+</header>
+
+<main>
+  <section>
+    <div class="member-only">
+      <h2>Save 15% as a <span data-chamber></span> member</h2>
+      <p class="lead">Members of <span data-chamber></span> receive <strong>15% off</strong> every TIE ad option. Prices below are per issue. Choose your ad option and the issue or issues you want, and send us your order request. We will confirm availability and send payment instructions. Nothing is charged on this page.</p>
+    </div>
+    <div class="generic-only">
+      <h2>Advertise in TIE</h2>
+      <p class="lead">Prices below are per issue. Choose your ad option and the issue or issues you want, and send us your order request. We will confirm availability and send payment instructions. Nothing is charged on this page.</p>
+    </div>
+    <p>See formats, sizes and specs in the <a class="mediakit" href="https://canva.link/tie-media-kit" target="_blank" rel="noopener">TIE media kit</a>.</p>
+    <p class="note">The TIE digital edition is free to read. This page is only for advertising orders.</p>
+  </section>
+
+  <section>
+    <h2 id="pricetitle">Ad options and prices (per issue)</h2>
+    <table id="pricetable">
+      <thead><tr><th>Ad option</th><th class="num">List price</th><th class="num member-only">Member price (15% off)</th><th class="num member-only">You save</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note" style="margin-top:10px"><strong>Classified, buy one, get one:</strong> each classified you buy comes with a second classified at no extra charge. <span class="member-only">The price shown is for the pair: <span id="bogo-list"></span> list, <span id="bogo-member"></span> for members.</span><span class="generic-only">The price shown is for the pair: <span id="bogo-list-g"></span>.</span></p>
+  </section>
+
+  <section>
+    <h2>Request your ad</h2>
+    <!--
+      FORM ACTION IS A PLACEHOLDER. FORM_ACTION in the config is blank, so this form
+      does not post anywhere. When John approves a destination, put its URL in FORM_ACTION.
+    -->
+    <form id="order" method="post" action="" novalidate>
+      <!-- Hidden attribution fields, filled automatically -->
+      <input type="hidden" name="affiliate_code" id="affiliate_code" value="">
+      <input type="hidden" name="chamber_name" id="chamber_name" value="">
+      <input type="hidden" name="discount_code" id="discount_code" value="">
+      <input type="hidden" name="discount_percent" id="discount_percent" value="0">
+      <input type="hidden" name="referral_status" id="referral_status" value="">
+      <input type="hidden" name="utm_source" id="utm_source" value="">
+      <input type="hidden" name="utm_medium" id="utm_medium" value="">
+      <input type="hidden" name="utm_campaign" id="utm_campaign" value="">
+      <input type="hidden" name="page_url" id="page_url" value="">
+      <input type="hidden" name="estimated_total" id="estimated_total" value="">
+
+      <div class="grid">
+        <div><label class="f" for="adv_name">Your name *</label><input type="text" id="adv_name" name="advertiser_name" required autocomplete="name"></div>
+        <div><label class="f" for="adv_business">Business name *</label><input type="text" id="adv_business" name="business_name" required autocomplete="organization"></div>
+        <div><label class="f" for="adv_email">Email *</label><input type="email" id="adv_email" name="email" required autocomplete="email"></div>
+        <div><label class="f" for="adv_phone">Phone *</label><input type="tel" id="adv_phone" name="phone" required autocomplete="tel"></div>
+      </div>
+
+      <fieldset>
+        <legend>Ad option *</legend>
+        <div id="adchoices"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Issue(s) * <span class="note">(choose one or more)</span></legend>
+        <div id="issuechoices"></div>
+      </fieldset>
+
+      <div style="margin-top:16px">
+        <label class="f" for="notes">Notes or questions (optional)</label>
+        <textarea id="notes" name="notes" rows="3"></textarea>
+      </div>
+
+      <div class="choice member-only" style="margin-top:12px" id="memberrow">
+        <input type="checkbox" id="member_confirm" name="chamber_member" value="yes">
+        <label for="member_confirm">I am a member of <span data-chamber></span> and qualify for the 15% member discount.</label>
+      </div>
+
+      <div class="summary" id="summary">Choose an ad option and at least one issue to see your estimated price.</div>
+
+      <p class="note member-only">Referral code: <strong id="visible_code"></strong> &middot; Discount code: <strong id="visible_discount"></strong></p>
+
+      <button type="submit">Send order request</button>
+      <div class="status" id="status" role="status"></div>
+      <p class="note">Sending a request does not reserve space or charge you. TIE confirms each order and sends payment instructions separately.</p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  The Informed Entrefluencer Magazine<span class="member-only"> &middot; Referred by <span data-chamber></span></span> &middot; <a class="mediakit" href="https://canva.link/tie-media-kit" target="_blank" rel="noopener">Media kit</a>
+</footer>
+
+<script>
+(function () {
+  var C = window.TIE_CONFIG;
+  var params = new URLSearchParams(window.location.search);
+
+  // Record GA events locally too, so the draft can be tested before a real GA ID exists.
+  window.TIE_GA_LOG = [];
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+
+  function setupGA(affiliateCode) {
+    var id = C.GA4_MEASUREMENT_ID;
+    var live = id && id !== "G-XXXXXXXXXX";
+    if (live) {
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+      document.head.appendChild(s);
+      gtag("js", new Date());
+      // page_view is sent automatically; utm_campaign on the URL becomes GA4 "Session campaign".
+      gtag("config", id);
+    }
+    if (affiliateCode) {
+      gtag("set", "user_properties", { affiliate_code: affiliateCode });
+      sendEvent("affiliate_visit", { affiliate_code: affiliateCode });
+    }
+  }
+  function sendEvent(name, paramsObj) {
+    gtag("event", name, paramsObj);
+    window.TIE_GA_LOG.push({ event: name, params: paramsObj });
+  }
+
+  function norm(code) { return String(code || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, ""); }
+  function money(n) { return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function isActive(v) {
+    if (v === true) return true;
+    var s = String(v == null ? "" : v).trim().toLowerCase();
+    return s === "true" || s === "yes" || s === "y" || s === "active" || s === "1";
+  }
+
+  // Code from ?ref=, else ?utm_campaign=. Case-insensitive.
+  var rawRef = params.get("ref");
+  var rawUtm = params.get("utm_campaign");
+  var requested = norm(rawRef) || norm(rawUtm);
+  var codeSource = norm(rawRef) ? "ref" : (norm(rawUtm) ? "utm_campaign" : "");
+
+  function render(match, status) {
+    var member = !!match;
+    var chamber = member ? String(match.chamber_name || "").trim() : "";
+    var code = member ? norm(match.code) : "";
+    var kit = (member && match.media_kit_url ? String(match.media_kit_url).trim() : "") || C.DEFAULT_MEDIA_KIT;
+    var discountCode = member ? (String(match.discount_code || "").trim().toUpperCase() || (code + "15")) : "";
+    var rate = member ? (typeof C.MEMBER_DISCOUNT === "number" ? C.MEMBER_DISCOUNT : 0.15) : 0;
+
+    document.body.classList.toggle("generic", !member);
+    document.body.classList.toggle("member", member);
+    document.getElementById("headline").textContent = member ? "Chamber Member Advertising Offer" : "Advertising Offer";
+    document.title = member ? "Advertise in TIE | " + chamber + " member offer" : "Advertise in The Informed Entrefluencer Magazine";
+    document.querySelectorAll("[data-chamber]").forEach(function (el) { el.textContent = chamber; });
+    document.querySelectorAll("a.mediakit").forEach(function (a) { a.href = kit; });
+    document.getElementById("pricetitle").textContent = member ? "Ad options and member prices (per issue)" : "Ad options and list prices (per issue)";
+
+    function price(list) { return Math.round(list * (1 - rate) * 100) / 100; }
+
+    var tb = document.querySelector("#pricetable tbody");
+    tb.innerHTML = "";
+    var ac = document.getElementById("adchoices");
+    ac.innerHTML = "";
+    window.TIE_ADS.forEach(function (a) {
+      var p = price(a.list);
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td>" + a.name + (a.bogo ? '<span class="bogo">Buy one, get one</span>' : "") + "</td>" +
+        (member
+          ? '<td class="num list">' + money(a.list) + '</td><td class="num member">' + money(p) + '</td><td class="num">' + money(a.list - p) + "</td>"
+          : '<td class="num">' + money(a.list) + "</td>");
+      tb.appendChild(tr);
+      if (a.bogo) {
+        document.getElementById("bogo-list").textContent = money(a.list);
+        document.getElementById("bogo-member").textContent = money(p);
+        document.getElementById("bogo-list-g").textContent = money(a.list);
+      }
+      var d = document.createElement("div"); d.className = "choice";
+      d.innerHTML = '<input type="radio" name="ad_option" id="ad-' + a.id + '" value="' + a.name + '" data-price="' + p + '" data-list="' + a.list + '">' +
+        '<label for="ad-' + a.id + '">' + a.name + (a.bogo ? " (buy one, get one)" : "") +
+        (member
+          ? ' <small>&mdash; <span class="list">' + money(a.list) + '</span> <span class="member">' + money(p) + "</span> per issue</small></label>"
+          : ' <small>&mdash; ' + money(a.list) + " per issue</small></label>");
+      ac.appendChild(d);
+    });
+
+    var ic = document.getElementById("issuechoices");
+    ic.innerHTML = "";
+    window.TIE_ISSUES.forEach(function (s) {
+      var d = document.createElement("div"); d.className = "choice";
+      d.innerHTML = '<input type="checkbox" name="issues" id="' + s.id + '" value="' + s.label + '"><label for="' + s.id + '">' + s.label + "</label>";
+      ic.appendChild(d);
+    });
+
+    document.getElementById("affiliate_code").value = code;
+    document.getElementById("chamber_name").value = chamber;
+    document.getElementById("discount_code").value = discountCode;
+    document.getElementById("discount_percent").value = member ? String(Math.round(rate * 100)) : "0";
+    document.getElementById("referral_status").value = status;
+    document.getElementById("utm_source").value = params.get("utm_source") || (member ? "chamber" : "");
+    document.getElementById("utm_medium").value = params.get("utm_medium") || (member ? "affiliate" : "");
+    document.getElementById("utm_campaign").value = rawUtm ? norm(rawUtm) : code;
+    document.getElementById("page_url").value = window.location.href;
+    document.getElementById("visible_code").textContent = code;
+    document.getElementById("visible_discount").textContent = discountCode;
+    document.getElementById("member_confirm").required = member;
+
+    var form = document.getElementById("order");
+    function update() {
+      var ad = form.querySelector('input[name="ad_option"]:checked');
+      var issues = form.querySelectorAll('input[name="issues"]:checked');
+      var box = document.getElementById("summary");
+      if (!ad || issues.length === 0) {
+        box.textContent = "Choose an ad option and at least one issue to see your estimated price.";
+        document.getElementById("estimated_total").value = "";
+        return;
+      }
+      var p = parseFloat(ad.getAttribute("data-price")), l = parseFloat(ad.getAttribute("data-list"));
+      var n = issues.length, total = Math.round(p * n * 100) / 100;
+      var names = Array.prototype.map.call(issues, function (i) { return i.value; }).join(", ");
+      box.innerHTML = "<strong>" + esc(ad.value) + "</strong> &times; " + n + " issue" + (n > 1 ? "s" : "") + " (" + esc(names) + ")<br>" +
+        (member
+          ? "List: " + money(l * n) + ' &middot; <span class="member">Member price: ' + money(total) + "</span> &middot; You save " + money(l * n - total)
+          : "Total: " + money(total)) +
+        (ad.value === "Classified" ? '<br><span class="note">Classified is buy one, get one: each classified includes a second classified at no extra charge.</span>' : "") +
+        '<br><span class="note">Estimate only. TIE confirms the final amount with your order.</span>';
+      document.getElementById("estimated_total").value = total.toFixed(2);
+    }
+    form.addEventListener("change", update);
+
+    form.setAttribute("action", C.FORM_ACTION || "");
+    form.addEventListener("submit", function (e) {
+      var st = document.getElementById("status");
+      var missing = [];
+      ["adv_name", "adv_business", "adv_email", "adv_phone"].forEach(function (id) {
+        var el = document.getElementById(id); if (!el.value.trim()) missing.push(el.previousElementSibling.textContent.replace(" *", ""));
+      });
+      if (!form.querySelector('input[name="ad_option"]:checked')) missing.push("Ad option");
+      if (!form.querySelector('input[name="issues"]:checked')) missing.push("Issue(s)");
+      if (member && !document.getElementById("member_confirm").checked) missing.push("Chamber membership confirmation");
+      if (missing.length) { e.preventDefault(); st.className = "status err"; st.textContent = "Please complete: " + missing.join(", ") + "."; return; }
+
+      // Key event for a valid order request.
+      var ad = form.querySelector('input[name="ad_option"]:checked');
+      sendEvent(C.LEAD_EVENT_NAME, {
+        affiliate_code: code || "(none)",
+        referral_status: status,
+        ad_option: ad ? ad.value : "",
+        issues: form.querySelectorAll('input[name="issues"]:checked').length,
+        value: parseFloat(document.getElementById("estimated_total").value || "0"),
+        currency: "USD"
+      });
+
+      if (!C.FORM_ACTION) {
+        e.preventDefault();
+        st.className = "status ok";
+        st.textContent = "Draft preview: this form is not connected yet, so nothing was sent and no payment was taken." + (code ? " (Referral code on this order: " + code + ")" : "");
+      }
+    });
+
+    setupGA(code);
+    document.body.classList.add("ready");
+    document.body.setAttribute("data-referral-status", status);
+  }
+
+  // One fetch of chambers.json for every chamber.
+  fetch(C.CHAMBERS_URL, { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (data) {
+      var list = Array.isArray(data) ? data : (data.chambers || []);
+      if (!requested) { render(null, "no_code"); return; }
+      var found = null;
+      for (var i = 0; i < list.length; i++) { if (norm(list[i].code) === requested) { found = list[i]; break; } }
+      if (!found) { render(null, "unknown_code"); return; }
+      if (!isActive(found.active)) { render(null, "inactive_code"); return; }
+      render(found, "matched");
+    })
+    .catch(function () {
+      // If the lookup cannot load, fail safe to the generic list-price page.
+      render(null, "lookup_unavailable");
+    });
+})();
+</script>
+</body>
+</html>
