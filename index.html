@@ -73,7 +73,7 @@
   th { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
   td.num, th.num { text-align:right; white-space:nowrap; }
   .list { color:var(--muted); text-decoration: line-through; }
-  .member { font-weight:bold; color:#1d6b3a; }
+  .member:not(body) { font-weight:bold; color:#1d6b3a; }
   .note { font-family: Arial, sans-serif; font-size:13px; color:var(--muted); }
   .bogo { display:inline-block; background:#f3ead0; color:#6b5314; font-family:Arial, sans-serif; font-size:12px; padding:1px 7px; border-radius:10px; margin-left:6px; }
   form { font-family: Arial, sans-serif; }
@@ -89,11 +89,19 @@
   .status { margin-top:12px; font-size:14px; }
   .status.err { color:#8a1c1c; }
   .status.ok { color:#1d6b3a; }
+  .paypanel { margin-top:14px; background:#f1f6f2; border:1px solid #cfe3d4; border-radius:8px; padding:16px 16px 14px; font-family:Arial, sans-serif; }
+  .paypanel h3 { margin:0 0 8px; font-family:Georgia, "Times New Roman", serif; font-weight:normal; color:var(--brand); font-size:22px; }
+  .paypanel dl { display:grid; grid-template-columns:auto 1fr; gap:4px 16px; margin:8px 0 12px; font-size:15px; }
+  .paypanel dt { color:var(--muted); }
+  .paypanel dd { margin:0; font-weight:bold; }
+  .paypanel .paybtn { display:inline-block; background:var(--brand); color:#fff; text-decoration:none; border-radius:6px; padding:12px 22px; font-size:16px; }
+  .paypanel .note { margin:10px 0 0; }
+  @media (max-width: 640px) { .paypanel .paybtn { display:block; text-align:center; } .paypanel dl { grid-template-columns:1fr; gap:2px 0; } .paypanel dd { margin-bottom:6px; } }
   footer { text-align:center; font-family:Arial, sans-serif; font-size:13px; color:var(--muted); padding:20px; }
   body.generic .member-only { display:none !important; }
   body:not(.generic) .generic-only { display:none !important; }
   body:not(.ready) main, body:not(.ready) header, body:not(.ready) footer { visibility:hidden; }
-  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } header h1 { font-size:27px; } }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } header h1 { font-size:27px; } table { font-size:13px; } th, td { padding:8px 4px; } th.num { white-space:normal; } }
 </style>
 </head>
 <body>
@@ -108,12 +116,12 @@
 <main>
   <section>
     <div class="member-only">
-      <h2>Save 15% as a <span data-chamber></span> member</h2>
-      <p class="lead">Members of <span data-chamber></span> receive <strong>15% off</strong> every TIE ad option. Prices below are per issue. Choose your ad option and the issue or issues you want, and send us your order request. We will confirm availability and send payment instructions. Nothing is charged on this page.</p>
+      <h2>Save 15% as a member of <span data-chamber></span></h2>
+      <p class="lead">Members of <span data-chamber></span> receive <strong>15% off</strong> every TIE ad option. Prices below are per issue. Choose your ad option and the issue or issues you want, and send us your order request. After your order is received, most ad options show a button to pay by card with Stripe. For the Exclusive Back Cover, TIE will confirm the issue is open, then send a payment link. Sending a request does not charge you.</p>
     </div>
     <div class="generic-only">
       <h2>Advertise in TIE</h2>
-      <p class="lead">Prices below are per issue. Choose your ad option and the issue or issues you want, and send us your order request. We will confirm availability and send payment instructions. Nothing is charged on this page.</p>
+      <p class="lead">Prices below are per issue. Choose your ad option and the issue or issues you want, and send us your order request. After your order is received, most ad options show a button to pay by card with Stripe. For the Exclusive Back Cover, TIE will confirm the issue is open, then send a payment link. Sending a request does not charge you.</p>
     </div>
     <p>See formats, sizes and specs in the <a class="mediakit" href="https://canva.link/tie-media-kit" target="_blank" rel="noopener">TIE media kit</a>.</p>
     <p class="note">The TIE digital edition is free to read. This page is only for advertising orders.</p>
@@ -178,7 +186,8 @@
 
       <button type="submit">Send order request</button>
       <div class="status" id="status" role="status"></div>
-      <p class="note">Sending a request does not reserve space or charge you. TIE confirms each order and sends payment instructions separately.</p>
+      <div id="paypanel" class="paypanel" hidden></div>
+      <p class="note">Sending a request does not reserve space or charge you. After your order is received, most ad options show a button to pay by card with Stripe. For the Exclusive Back Cover, TIE will confirm the issue is open, then send a payment link.</p>
     </form>
   </section>
 </main>
@@ -217,6 +226,168 @@
   function sendEvent(name, paramsObj) {
     gtag("event", name, paramsObj);
     window.TIE_GA_LOG.push({ event: name, params: paramsObj });
+  }
+
+
+  // Fixed-quantity Stripe Payment Links, created for this preview.
+  // Quantity cannot be preset on a Payment Link by URL, so each link charges
+  // exactly 1, 2 or 3 issues. Amounts are the link total in cents.
+  // Exclusive Back Cover is intentionally absent: no pay button is offered.
+  var TIE_PAY_LINKS = {
+    "Full Page": {
+      list: {
+        1: { url: "https://buy.stripe.com/3cIaEX4Y03LJese9je0co0d", cents: 60000 },
+        2: { url: "https://buy.stripe.com/eVqdR9fCE5TRgAmfHC0co0e", cents: 120000 },
+        3: { url: "https://buy.stripe.com/9B6bJ1bmogyvfwi52Y0co0f", cents: 180000 }
+      },
+      member: {
+        1: { url: "https://buy.stripe.com/9B67sLgGI3LJ2Jw0MI0co0g", cents: 51000 },
+        2: { url: "https://buy.stripe.com/eVq3cv2PSeqnabYfHC0co0h", cents: 102000 },
+        3: { url: "https://buy.stripe.com/5kQ3cvfCE81Z6ZM1QM0co0i", cents: 153000 }
+      }
+    },
+    "Half Page": {
+      list: {
+        1: { url: "https://buy.stripe.com/3cIaEX9egaa75VI6720co0j", cents: 37500 },
+        2: { url: "https://buy.stripe.com/7sYbJ1768ciffwi7b60co0k", cents: 75000 },
+        3: { url: "https://buy.stripe.com/4gM28reyAaa71Fs3YU0co0l", cents: 112500 }
+      },
+      member: {
+        1: { url: "https://buy.stripe.com/9B63cvduw81Z4REcvq0co0m", cents: 31875 },
+        2: { url: "https://buy.stripe.com/5kQ5kDgGI4PN6ZM6720co0c", cents: 63750 },
+        3: { url: "https://buy.stripe.com/cNi8wP6244PN2JwgLG0co0n", cents: 95625 }
+      }
+    },
+    "Quarter Page": {
+      list: {
+        1: { url: "https://buy.stripe.com/4gM28r9egcif83Q2UQ0co0o", cents: 22500 },
+        2: { url: "https://buy.stripe.com/cNi9ATcqsaa76ZM0MI0co0p", cents: 45000 },
+        3: { url: "https://buy.stripe.com/7sY4gz62481ZgAmfHC0co0q", cents: 67500 }
+      },
+      member: {
+        1: { url: "https://buy.stripe.com/6oUfZhbmo81Z6ZM6720co0r", cents: 19125 },
+        2: { url: "https://buy.stripe.com/bJeaEX3TW5TR6ZM7b60co0s", cents: 38250 },
+        3: { url: "https://buy.stripe.com/00waEX4Y01DBbg2ani0co0t", cents: 57375 }
+      }
+    },
+    "Classified": {
+      list: {
+        1: { url: "https://buy.stripe.com/9B6cN5gGIaa7ck6brm0co0u", cents: 4900 },
+        2: { url: "https://buy.stripe.com/6oUbJ19eg96397U1QM0co0v", cents: 9800 },
+        3: { url: "https://buy.stripe.com/9B66oHgGI3LJdoa52Y0co0w", cents: 14700 }
+      },
+      member: {
+        1: { url: "https://buy.stripe.com/8x2dR9bmo81Zfwi3YU0co0x", cents: 4165 },
+        2: { url: "https://buy.stripe.com/cNibJ14Y0aa70Bobrm0co0y", cents: 8330 },
+        3: { url: "https://buy.stripe.com/bJebJ1768dmjfwifHC0co0z", cents: 12495 }
+      }
+    },
+    "Sponsored Article": {
+      list: {
+        1: { url: "https://buy.stripe.com/4gM3cvduwbeb2Jw1QM0co0A", cents: 85000 },
+        2: { url: "https://buy.stripe.com/cNi4gz3TW6XVfwi3YU0co0B", cents: 170000 },
+        3: { url: "https://buy.stripe.com/4gM8wP8ac0zx1Fs52Y0co0C", cents: 255000 }
+      },
+      member: {
+        1: { url: "https://buy.stripe.com/6oU8wPduw0zx0BofHC0co0D", cents: 72250 },
+        2: { url: "https://buy.stripe.com/28E7sL768fur97Udzu0co0E", cents: 144500 },
+        3: { url: "https://buy.stripe.com/4gMbJ1bmofur6ZMcvq0co0F", cents: 216750 }
+      }
+    }
+  };
+
+  function referralNotes(message) {
+    var notes = [];
+    var text = typeof message === "string" ? message : "";
+    var inactive = "The referral code is not currently active, so this request is recorded at list price.";
+    var unverified = "We couldn't verify the referral discount right now; TIE will confirm the final price with you.";
+    var applied = text.match(/\(Referral code: [^)]+; 15% member discount applied\.\)/);
+    if (applied) notes.push(applied[0]);
+    if (text.indexOf(inactive) !== -1) notes.push(inactive);
+    if (text.indexOf(unverified) !== -1) notes.push(unverified);
+    return notes;
+  }
+
+  function clearPayPanel() {
+    var panel = document.getElementById("paypanel");
+    if (!panel) return;
+    panel.hidden = true;
+    panel.innerHTML = "";
+  }
+
+  function showPaymentResult(d, captured, affiliateCode) {
+    var st = document.getElementById("status");
+    var panel = document.getElementById("paypanel");
+    var notes = referralNotes(d && d.message);
+    var unverified = notes.some(function (n) { return n.indexOf("couldn't verify the referral discount") !== -1; });
+    var discount = d ? d.discount_percent : null;
+    var priceType = (discount === 15 || discount === "15") ? "member" : "list";
+    var total = d && typeof d.total === "number" ? d.total : (d && d.total != null && d.total !== "" ? Number(d.total) : NaN);
+    var totalCents = isFinite(total) ? Math.round(total * 100) : NaN;
+    var issues = captured.issues;
+    var option = captured.adOption;
+    var backCover = option === "Exclusive Back Cover";
+    var group = TIE_PAY_LINKS[option];
+    var link = group && group[priceType] ? group[priceType][issues] : null;
+    var orderId = d && typeof d.order_id === "string" ? d.order_id : "";
+    var email = captured.email || "";
+
+    function instructionsMessage(lead) {
+      var msg = lead;
+      if (notes.length) msg += " " + notes.join(" ");
+      return msg;
+    }
+
+    clearPayPanel();
+
+    if (backCover) {
+      st.className = "status ok";
+      st.textContent = instructionsMessage("Thank you! Your order request has been received. TIE will confirm the issue is open, then send a payment link. Payment is by card.");
+      return;
+    }
+
+    var payable = !unverified && link && isFinite(totalCents) && totalCents === link.cents && issues >= 1 && issues <= 3;
+    if (!payable) {
+      st.className = "status ok";
+      st.textContent = instructionsMessage("Thank you! Your order request has been received. We will send payment instructions.");
+      return;
+    }
+
+    var href = link.url;
+    var q = [];
+    if (/^[A-Za-z0-9_-]{1,200}$/.test(orderId)) q.push("client_reference_id=" + encodeURIComponent(orderId));
+    if (email) q.push("prefilled_email=" + encodeURIComponent(email));
+    if (q.length) href += "?" + q.join("&");
+
+    st.className = "status ok";
+    st.textContent = instructionsMessage("Thank you! Your order request has been received. You can pay by card with the button below.");
+
+    var issueText = issues + " issue" + (issues > 1 ? "s" : "");
+    if (captured.issueNames) issueText += " (" + captured.issueNames + ")";
+    panel.hidden = false;
+    panel.innerHTML =
+      "<h3>Pay for your order</h3>" +
+      "<dl>" +
+      "<dt>Ad option</dt><dd>" + esc(option) + "</dd>" +
+      "<dt>Issues</dt><dd>" + esc(issueText) + "</dd>" +
+      "<dt>Total</dt><dd>" + money(totalCents / 100) + "</dd>" +
+      (orderId ? "<dt>Order ID</dt><dd>" + esc(orderId) + "</dd>" : "") +
+      "</dl>" +
+      '<a class="paybtn" id="paybtn" href="' + esc(href) + '">Pay ' + money(totalCents / 100) + " securely with Stripe</a>" +
+      '<p class="note">Payment is by card.</p>';
+
+    var btn = document.getElementById("paybtn");
+    btn.addEventListener("click", function () {
+      try {
+        sendEvent("begin_checkout", {
+          affiliate_code: affiliateCode || "(none)",
+          ad_option: option,
+          issues: issues,
+          value: totalCents / 100,
+          currency: "USD"
+        });
+      } catch (analyticsError) {}
+    });
   }
 
   function norm(code) { return String(code || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, ""); }
@@ -320,7 +491,7 @@
           ? "List: " + money(l * n) + ' &middot; <span class="member">Member price: ' + money(total) + "</span> &middot; You save " + money(l * n - total)
           : "Total: " + money(total)) +
         (ad.value === "Classified" ? '<br><span class="note">Classified is buy one, get one: each classified includes a second classified at no extra charge.</span>' : "") +
-        '<br><span class="note">Estimate only. TIE confirms the final amount with your order.</span>';
+        '<br><span class="note">Estimate only. The amount due is confirmed when your order is received.</span>';
       document.getElementById("estimated_total").value = total.toFixed(2);
     }
     form.addEventListener("change", update);
@@ -381,6 +552,15 @@
         return;
       }
 
+      // Capture before the form is reset, and before the response arrives.
+      var captured = {
+        adOption: ad ? ad.value : "",
+        issues: checkedIssues.length,
+        issueNames: checkedIssues.join(", "),
+        email: payload.email
+      };
+      clearPayPanel();
+
       var btn = form.querySelector('button[type="submit"]');
       submitting = true;
       btn.disabled = true;
@@ -412,9 +592,7 @@
           });
         })
         .then(function (d) {
-          st.className = "status ok";
-          st.textContent = (typeof d.message === "string" && d.message) ? d.message :
-            "Thank you! Your order request has been sent to TIE. We will confirm availability and send payment instructions shortly.";
+          showPaymentResult(d, captured, code);
           try {
             sendEvent(C.LEAD_EVENT_NAME, {
               affiliate_code: code || "(none)",
