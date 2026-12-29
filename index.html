@@ -33,10 +33,9 @@
     // >>> GA4 MEASUREMENT ID: paste the real ID between the quotes below (the ONLY place to change it). <<<
     // Works on https://advertise.entrefluencer.club with no other change. While it is "G-XXXXXXXXXX", no Google tag loads.
     GA4_MEASUREMENT_ID: "G-D7HX99XCKH",
-    LEAD_EVENT_NAME:    "generate_lead", // key event fired when a valid order request is submitted
-    // FormSubmit AJAX endpoint ($0, no sign-up). After first live test submission, click the one-time
-    // activation link sent to johnwtanner74@gmail.com; optionally swap the email for FormSubmit's hash token.
-    FORM_ACTION:        "https://formsubmit.co/ajax/johnwtanner74@gmail.com"
+    LEAD_EVENT_NAME:    "generate_lead", // key event fired only after an order request is accepted
+    // Google Apps Script web app that receives order requests.
+    FORM_ACTION:        "https://script.google.com/macros/s/AKfycbx9aXf1m3Gb-tSMad9_jBFQvLN16ta9z6lmO2vS_rxlglZkVfR6fBVdZCi-nAOABS77/exec"
   };
 
   // Ad options, list prices per issue (USD). Member price = list x (1 - MEMBER_DISCOUNT).
@@ -133,7 +132,7 @@
 
   <section>
     <h2>Request your ad</h2>
-    <!-- Submits via AJAX to FORM_ACTION (FormSubmit -> johnwtanner74@gmail.com). -->
+    <!-- Submits via AJAX to the Google Apps Script web app in FORM_ACTION. -->
     <form id="order" method="post" action="" novalidate>
       <input type="text" name="_honey" id="_honey" style="display:none" tabindex="-1" autocomplete="off">
       <!-- Hidden attribution fields, filled automatically -->
@@ -149,10 +148,10 @@
       <input type="hidden" name="estimated_total" id="estimated_total" value="">
 
       <div class="grid">
-        <div><label class="f" for="adv_name">Your name *</label><input type="text" id="adv_name" name="advertiser_name" required autocomplete="name"></div>
-        <div><label class="f" for="adv_business">Business name *</label><input type="text" id="adv_business" name="business_name" required autocomplete="organization"></div>
-        <div><label class="f" for="adv_email">Email *</label><input type="email" id="adv_email" name="email" required autocomplete="email"></div>
-        <div><label class="f" for="adv_phone">Phone *</label><input type="tel" id="adv_phone" name="phone" required autocomplete="tel"></div>
+        <div><label class="f" for="adv_name">Your name *</label><input type="text" id="adv_name" name="advertiser_name" maxlength="120" required autocomplete="name"></div>
+        <div><label class="f" for="adv_business">Business name *</label><input type="text" id="adv_business" name="business_name" maxlength="160" required autocomplete="organization"></div>
+        <div><label class="f" for="adv_email">Email *</label><input type="email" id="adv_email" name="email" maxlength="254" required autocomplete="email"></div>
+        <div><label class="f" for="adv_phone">Phone *</label><input type="tel" id="adv_phone" name="phone" maxlength="40" required autocomplete="tel"></div>
       </div>
 
       <fieldset>
@@ -167,7 +166,7 @@
 
       <div style="margin-top:16px">
         <label class="f" for="notes">Notes or questions (optional)</label>
-        <textarea id="notes" name="notes" rows="3"></textarea>
+        <textarea id="notes" name="notes" rows="3" maxlength="2000"></textarea>
       </div>
 
       <div class="choice member-only" style="margin-top:12px" id="memberrow">
@@ -328,56 +327,45 @@
     }
     form.addEventListener("change", update);
 
-    form.setAttribute("action", C.FORM_ACTION || "");
+    // Disable native submission; orders are sent only by the JavaScript handler below.
+    form.setAttribute("action", "");
+    var submitting = false;
+
     form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (submitting) return;
       var st = document.getElementById("status");
       var missing = [];
       ["adv_name", "adv_business", "adv_email", "adv_phone"].forEach(function (id) {
         var el = document.getElementById(id); if (!el.value.trim()) missing.push(el.previousElementSibling.textContent.replace(" *", ""));
       });
       if (!form.querySelector('input[name="ad_option"]:checked')) missing.push("Ad option");
-      if (!form.querySelector('input[name="issues"]:checked')) missing.push("Issue(s)");
+      if (!form.querySelectorAll('input[name="issues"]:checked').length) missing.push("Issue(s)");
       if (member && !document.getElementById("member_confirm").checked) missing.push("Chamber membership confirmation");
-      if (missing.length) { e.preventDefault(); st.className = "status err"; st.textContent = "Please complete: " + missing.join(", ") + "."; return; }
+      if (missing.length) { st.className = "status err"; st.textContent = "Please complete: " + missing.join(", ") + "."; return; }
 
-      // Key event for a valid order request.
-      var ad = form.querySelector('input[name="ad_option"]:checked');
-      sendEvent(C.LEAD_EVENT_NAME, {
-        affiliate_code: code || "(none)",
-        referral_status: status,
-        ad_option: ad ? ad.value : "",
-        issues: form.querySelectorAll('input[name="issues"]:checked').length,
-        value: parseFloat(document.getElementById("estimated_total").value || "0"),
-        currency: "USD"
-      });
-
-      e.preventDefault();
-      if (!C.FORM_ACTION) {
-        st.className = "status ok";
-        st.textContent = "Draft preview: this form is not connected yet, so nothing was sent and no payment was taken." + (code ? " (Referral code on this order: " + code + ")" : "");
+      var endpoint = String(C.FORM_ACTION || "").trim();
+      if (!/^https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+|macros)\/s\/[A-Za-z0-9_-]+\/exec$/.test(endpoint)) {
+        st.className = "status err";
+        st.textContent = "Online ordering is not available yet. Your order was not sent. Please try again later. Your entries are still here.";
         return;
       }
 
+      var ad = form.querySelector('input[name="ad_option"]:checked');
       var checkedIssues = Array.prototype.map.call(form.querySelectorAll('input[name="issues"]:checked'), function (i) { return i.value; });
-      var businessVal = document.getElementById("adv_business").value.trim();
-      var estVal = document.getElementById("estimated_total").value;
       var payload = {
-        _subject: "TIE Ad Order Request — " + businessVal + (code ? " (" + code + ")" : ""),
-        _template: "table",
         _honey: document.getElementById("_honey").value,
         advertiser_name: document.getElementById("adv_name").value.trim(),
-        business_name: businessVal,
+        business_name: document.getElementById("adv_business").value.trim(),
         email: document.getElementById("adv_email").value.trim(),
         phone: document.getElementById("adv_phone").value.trim(),
         ad_option: ad ? ad.value : "",
-        issues: checkedIssues.join(", "),
-        estimated_total: estVal ? ("$" + estVal) : "",
+        issues: checkedIssues,
         chamber_member: member ? (document.getElementById("member_confirm").checked ? "Yes" : "No") : "N/A",
         notes: document.getElementById("notes").value.trim(),
         affiliate_code: document.getElementById("affiliate_code").value,
-        chamber_name: document.getElementById("chamber_name").value,
         discount_code: document.getElementById("discount_code").value,
-        discount_percent: document.getElementById("discount_percent").value + "%",
+        requested_code: requested,
         referral_status: document.getElementById("referral_status").value,
         utm_source: document.getElementById("utm_source").value,
         utm_medium: document.getElementById("utm_medium").value,
@@ -385,37 +373,75 @@
         page_url: document.getElementById("page_url").value
       };
 
+      var tooLong = Object.keys(payload).some(function (key) {
+        var el = form.elements.namedItem(key);
+        return el && typeof payload[key] === "string" && el.maxLength > 0 && payload[key].length > el.maxLength;
+      });
+      if (tooLong) {
+        st.className = "status err";
+        st.textContent = "One or more entries are too long. Please shorten your name (120 characters), business name (160), email (254), phone (40) or notes (2000). Your entries are still here.";
+        return;
+      }
+
       var btn = form.querySelector('button[type="submit"]');
+      submitting = true;
       btn.disabled = true;
       btn.textContent = "Sending...";
       st.className = "status";
-      st.textContent = "";
+      st.textContent = "Sending your order request...";
 
-      fetch(C.FORM_ACTION, {
+      var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timer = controller ? setTimeout(function () { controller.abort(); }, 60000) : null;
+      var uncertain = "We couldn't confirm that your order was received. Please wait a moment and try again. If the problem continues, contact The Informed Entrefluencer Magazine before submitting again. Your entries are still here.";
+
+      // text/plain avoids a CORS preflight. fetch follows the redirect to read Google's JSON response.
+      fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(payload)
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        mode: "cors",
+        credentials: "omit",
+        redirect: "follow",
+        signal: controller ? controller.signal : undefined
       })
         .then(function (r) {
-          return r.json().catch(function () { return {}; }).then(function (d) {
-            if (!r.ok || d.success === "false" || d.success === false) {
-              throw new Error(d.message || ("HTTP " + r.status));
+          return r.json().catch(function () { return null; }).then(function (d) {
+            if (!r.ok || !d || d.ok !== true) {
+              var err = new Error(d && d.ok === false && typeof d.message === "string" && d.message ? d.message : uncertain);
+              throw err;
             }
             return d;
           });
         })
-        .then(function () {
+        .then(function (d) {
           st.className = "status ok";
-          st.textContent = "Thank you! Your order request has been sent to TIE. We will confirm availability and send payment instructions shortly." + (code ? " (Referral code: " + code + ")" : "");
+          st.textContent = (typeof d.message === "string" && d.message) ? d.message :
+            "Thank you! Your order request has been sent to TIE. We will confirm availability and send payment instructions shortly.";
+          try {
+            sendEvent(C.LEAD_EVENT_NAME, {
+              affiliate_code: code || "(none)",
+              referral_status: status,
+              ad_option: ad ? ad.value : "",
+              issues: checkedIssues.length,
+              value: typeof d.total === "number" && isFinite(d.total) ? d.total : parseFloat(document.getElementById("estimated_total").value || "0"),
+              currency: "USD"
+            });
+          } catch (analyticsError) {
+            // Analytics must not turn an accepted order into a failed submission.
+          }
           form.reset();
           fillHidden();
           update();
         })
-        .catch(function () {
+        .catch(function (err) {
           st.className = "status err";
-          st.textContent = "Sorry, we couldn't send your request right now. Please try again in a moment.";
+          var message = err && err.name !== "TypeError" && err.name !== "AbortError" && err.message ? err.message : uncertain;
+          if (message.indexOf("Your entries are still here.") === -1) message += " Your entries are still here.";
+          st.textContent = message;
         })
         .finally(function () {
+          if (timer) clearTimeout(timer);
+          submitting = false;
           btn.disabled = false;
           btn.textContent = "Send order request";
         });
